@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+set -e
+
+#MISE description="Create a new app"
+#USAGE flag "-n --namespace <namespace>" help="The namespace to put the app in" default="default"
+#USAGE arg "<chart_url>" help="URL where charts exist"
+#USAGE arg "<name>" help="The name of the app to create"
+#USAGE arg "<version>" help="The version of the chart to use"
+
+
+mise run newapp --namespace $usage_namespace $usage_name
+
+ns_path="kubernetes/apps/$usage_namespace"
+app_path="$ns_path/$usage_name"
+
+cat <<EOF > "$app_path/app/kustomization.yaml"
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./helmrelease.yaml
+EOF
+
+cat <<EOF > "$app_path/app/helmrelease.yaml"
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: $usage_name
+spec:
+  interval: 5m
+  url: $usage_chart_url
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: $usage_name
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: $usage_name
+      version: '$usage_version'
+      sourceRef:
+        kind: HelmRepository
+        name: $usage_name
+      interval: 5m
+  values: {}
+EOF

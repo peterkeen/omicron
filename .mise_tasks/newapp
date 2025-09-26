@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -e
+
+#MISE description="Create a new app"
+#USAGE flag "-n --namespace <namespace>" help="The namespace to put the app in" default="default"
+#USAGE arg "<name>" help="The name of the app to create"
+
+ns_path="kubernetes/apps/$usage_namespace"
+app_path="$ns_path/$usage_name"
+
+if [ -d "$app_path" ]; then
+    echo "Error: app already exists"
+    exit 1
+fi
+
+mkdir -p $app_path/app
+
+if [ ! -f "$ns_path/kustomization.yaml" ]; then
+cat <<EOF > "$ns_path/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: $usage_namespace
+resources:
+  - ./$usage_name/ks.yaml
+EOF
+fi
+
+cat <<EOF > "$app_path/ks.yaml"
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app $usage_name
+  namespace: &namespace $usage_namespace
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  interval: 1h
+  path: ./kubernetes/apps/$usage_namespace/$usage_name/app
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *namespace
+  timeout: 5m
+  wait: false
+EOF
+
+cat <<EOF > "$app_path/app/kustomization.yaml"
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []
+EOF
