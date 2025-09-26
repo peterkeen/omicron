@@ -20,7 +20,7 @@ spec:
     - name: system-upgrade-controller
       path: /var/run/secrets/talos.dev
       ignoreUpdates: true
-  serviceAccountName: system-upgrade-controller
+  serviceAccountName: system-upgrade
   prepare: &prepare
     image: ghcr.io/siderolabs/talosctl:${TALOS_VERSION}
     envs:
