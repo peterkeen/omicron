@@ -10,7 +10,7 @@ repositories:
 
 releases:
   - name: connect
-    namespace: kube-system
+    namespace: onepassword
     chart: onepassword/connect
     setString:
       - name: operator.serviceAccountToken.value
@@ -29,7 +29,7 @@ releases:
     version: 0.28.0
     values:
       - ./templates/values.yaml.gotmpl
-    needs: ['kube-system/connect']
+    needs: ['onepassword/connect']
 
   - name: flux-instance
     namespace: flux-system
