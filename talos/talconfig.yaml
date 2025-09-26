@@ -61,10 +61,12 @@ controlPlane:
           kubernetesTalosAPIAccess:
             enabled: true
             allowedRoles:
+              - os:admin
               - os:reader
               - os:etcd:backup
             allowedKubernetesNamespaces:
               - kube-system
+              - system-upgrade
 
 nodes:
   - hostname: lrrr-control-2
