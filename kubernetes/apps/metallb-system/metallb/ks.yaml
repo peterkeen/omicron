@@ -30,7 +30,7 @@ metadata:
 spec:
   commonMetadata:
     labels:
-      app.kubernetes.io/name: *app
+      app.kubernetes.io/name: metallb
   dependsOn:
     - name: metallb
       namespace: metallb-system
