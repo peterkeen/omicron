@@ -17,23 +17,19 @@ spec:
         operator: NotIn
         values: ["${TALOS_VERSION}"]
   secrets:
-    - name: system-upgrade-controller
+    - name: talos
       path: /var/run/secrets/talos.dev
       ignoreUpdates: true
   serviceAccountName: system-upgrade
-  prepare: &prepare
-    image: ghcr.io/siderolabs/talosctl:${TALOS_VERSION}
-    envs:
-      - name: NODE_IP
-        valueFrom:
-          fieldRef:
-            fieldPath: status.hostIP
-    args:
-      - --nodes=$(NODE_IP)
-      - health
-      - --server=false
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+    - key: node-role.keen.land/iot-host
+      operator: Exists
+      effect: NoSchedule      
   upgrade:
-    image: ghcr.io/jfroy/tnu:0.4.3@sha256:fae8f88015eb231f5131e6c8f16e5f3b55d3c953697b8d4da264de4788661b6a
+    image: ghcr.io/jfroy/tnu:0.4.4
     envs:
       - name: NODE_IP
         valueFrom:
