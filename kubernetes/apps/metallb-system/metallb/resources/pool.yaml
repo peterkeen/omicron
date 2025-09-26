@@ -1,0 +1,10 @@
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: proxy-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 10.73.95.30-10.73.95.39
+  
