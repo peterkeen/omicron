@@ -94,6 +94,9 @@ spec:
       - effect: NoExecute
         key: node-role.kubernetes.io/etcd
         operator: Exists
+      - effect: NoExecute
+        key: node-role.keen.land/iot-host
+        operator: Exists
       volumes:
       - hostPath:
           path: /etc/ssl
