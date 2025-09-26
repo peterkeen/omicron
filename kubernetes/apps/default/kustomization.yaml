@@ -4,3 +4,4 @@ namespace: default
 resources:
   - ../../common/ghcr-pull-secret.yaml
   - ./smallsites/ks.yaml
+  - ./pkdn/ks.yaml
