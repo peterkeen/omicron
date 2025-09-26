@@ -21,7 +21,7 @@ spec:
         kind: HelmRepository
         name: metallb
       interval: 5m
-    values:
-      speaker:
-        nodeSelector:
-          metallb: "true"
+  values:
+    speaker:
+      nodeSelector:
+        metallb: "true"
