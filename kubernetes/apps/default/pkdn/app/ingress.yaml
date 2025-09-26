@@ -1,0 +1,24 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pkdn-public
+  annotations:
+    nginx.ingress.kubernetes.io/from-to-www-redirect: "true"
+spec:
+  ingressClassName: nginx-public-fly
+  tls:
+    - hosts:
+        - www.petekeen.net
+        - petekeen.net
+  rules:
+    - host: www.petekeen.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pkdn
+                port:
+                  number: 8000
