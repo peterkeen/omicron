@@ -27,7 +27,7 @@ spec:
       effect: NoSchedule
     - key: node-role.keen.land/iot-host
       operator: Exists
-      effect: NoSchedule      
+      effect: NoExecute
   upgrade:
     image: ghcr.io/jfroy/tnu:0.4.4
     envs:
