@@ -1,0 +1,24 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cnpg
+spec:
+  interval: 5m
+  url: https://cloudnative-pg.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cnpg
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: cnpg
+      version: '0.26.0'
+      sourceRef:
+        kind: HelmRepository
+        name: cnpg
+      interval: 5m
+  values: {}
