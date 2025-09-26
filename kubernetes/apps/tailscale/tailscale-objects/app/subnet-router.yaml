@@ -1,0 +1,13 @@
+---
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: ts-pod-service-cidrs
+spec:
+  hostname: ts-pod-service-cidrs
+  subnetRouter:
+    advertiseRoutes:
+      - "10.96.0.0/12"
+      - "10.244.0.0/16"
+    tags:
+      - tag:k8s-subnets
