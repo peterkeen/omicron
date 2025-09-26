@@ -4,13 +4,13 @@ GET LRRR-CONTROL-2 OFF THE DAMN DESK and give it a better name dammit
 
 Finish porting
 - [x] port keel into helmrelease
-- [ ] port cpng into helmrelease
-- [ ] port reloader into helmrelease
-- [ ] port tailscale into helmrelease
+- [x] port cpng into helmrelease
+- [x] port reloader into helmrelease
+- [x] port tailscale into helmrelease
 
 Deploy existing apps
-- [ ] deploy smallsites with flux
-- [ ] deploy pkdn with flux
+- [x] deploy smallsites with flux
+- [x] deploy pkdn with flux
 - [ ] deploy vmsave with flux
 
 Migrate back from nimbus/lrrr-docker
