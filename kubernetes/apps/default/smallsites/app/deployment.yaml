@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smallsites
+  labels:
+    app: smallsites
+  annotations:
+    keel.sh/policy: "force"
+    keel.sh/approvals: "0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smallsites
+  template:
+    metadata:
+      labels:
+        app: smallsites
+    spec:
+      containers:
+        - name: smallsites
+          image: ghcr.io/keenfamily-us/infra/stacks/smallsites:latest
+          resources:
+            requests:
+              memory: 16Mi
+            limits:
+              memory: 16Mi          
+      imagePullSecrets:
+        - name: ghcr.io
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: cloud
+                  operator: In
+                  values:
+                    - "true"
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app: smallsites
+              topologyKey: "kubernetes.io/hostname"
