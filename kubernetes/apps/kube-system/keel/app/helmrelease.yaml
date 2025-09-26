@@ -16,7 +16,7 @@ spec:
   chart:
     spec:
       chart: keel
-      version: '0.15.2'
+      version: '1.0.5'
       sourceRef:
         kind: HelmRepository
         name: keel
