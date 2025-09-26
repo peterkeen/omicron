@@ -6,9 +6,15 @@ set -o pipefail
 
 talosroot=$(dirname $TALOSCONFIG)
 
-cp_node=$(yq '.nodes[] | select(.controlPlane == true) | .hostname' talos/talconfig.yaml | sort -R | head -n 1)
+talos_version=$(yq 'select(.metadata.name == "system-upgrade-plans") | .spec.postBuild.substitute.TALOS_VERSION' kubernetes/apps/system-upgrade/system-upgrade-controller/ks.yaml | cut -c2-)
+kubernetes_version=$(yq 'select(.metadata.name == "system-upgrade-plans") | .spec.postBuild.substitute.KUBERNETES_VERSION' kubernetes/apps/system-upgrade/system-upgrade-controller/ks.yaml | cut -c2-)
 
-mkdir -p $talosroot
+export TALOS_VERSION=$talos_version
+export KUBERNETES_VERSION=$kubernetes_version
+
+envsubst < talos/talconfig.yaml.tmpl > talos/talconfig.yaml
+
+cp_node=$(yq '.nodes[] | select(.controlPlane == true) | .hostname' talos/talconfig.yaml | sort -R | head -n 1)
 
 op document get --vault fmycvdzmeyvbndk7s7pjyrebtq zjr2jsjcsptwwxjqscu2r4wbze > ${talosroot}/talsecret.yaml
 talhelper genconfig --config-file talos/talconfig.yaml --out-dir $talosroot --secret-file ${talosroot}/talsecret.yaml

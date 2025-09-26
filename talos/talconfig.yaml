@@ -1,3 +1,4 @@
+# GENERATED FROM talconfig.yaml.tmpl
 ---
 clusterName: omicron
 talosVersion: 1.10.4
