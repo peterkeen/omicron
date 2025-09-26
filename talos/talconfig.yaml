@@ -1,0 +1,199 @@
+---
+clusterName: omicron
+talosVersion: 1.10.4
+kubernetesVersion: 1.33.2
+endpoint: https://10.73.95.94:6443
+domain: omicron.keen.land
+patches:
+  - |-
+    - op: add
+      path: /machine/kubelet/extraMounts
+      value:
+        - destination: /var/openebs
+          type: bind
+          source: /var/openebs
+          options:
+            - bind
+            - rshared
+            - rw
+        - destination: /var/lib/longhorn
+          type: bind
+          source: /var/lib/longhorn
+          options:
+            - bind
+            - rshared
+            - rw
+        - destination: /var/mnt/storage
+          type: bind
+          source: /var/mnt/storage
+          options:
+            - bind
+            - rshared
+            - rw
+  - |-
+    machine:
+      network:
+        kubespan:
+          enabled: true
+          advertiseKubernetesNetworks: true
+      kubelet:
+        extraArgs:
+          rotate-server-certificates: true
+      features:
+        hostDNS:
+          resolveMemberNames: true
+
+  - |-
+    cluster:
+      discovery:
+        enabled: true
+        registries:
+          kubernetes:
+            disabled: true
+          service: {}
+
+controlPlane:
+  patches:
+    - |-
+      machine:
+        features:
+          kubernetesTalosAPIAccess:
+            enabled: true
+            allowedRoles:
+              - os:reader
+              - os:etcd:backup
+            allowedKubernetesNamespaces:
+              - kube-system
+
+nodes:
+  - hostname: lrrr-control-2
+    ipAddress: 10.73.95.94
+    installDisk: /dev/sda
+    controlPlane: true
+    nodeLabels:
+      topology.kubernetes.io/zone: "home-1"
+    networkInterfaces:
+      - interface: eth0
+        dhcp: true
+    schematic:
+      customization:
+        systemExtensions:
+          officialExtensions:
+            - siderolabs/qemu-guest-agent
+            - siderolabs/iscsi-tools
+            - siderolabs/util-linux-tools
+
+  - hostname: crushinator
+    ipAddress: 10.73.95.176
+    installDisk: /dev/sda
+    nodeLabels:
+      metallb: true
+      topology.kubernetes.io/zone: "home-1"
+      keen.land/rfZone: "office"
+    controlPlane: false
+
+    patches:
+      - |-
+        machine:
+          sysctls:
+            net.core.bpf_jit_harden: 1
+      - |-
+        cluster:
+          allowSchedulingOnControlPlanes: true
+      - |-
+        - op: add
+          path: /machine/disks
+          value:
+            - device: /dev/sdb
+              partitions:
+                - mountpoint: /var/mnt/storage
+            - device: /dev/sdc
+              partitions:
+                - mountpoint: /var/mnt/nvme_storage
+
+    schematic:
+      customization:
+        systemExtensions:
+          officialExtensions:
+            - siderolabs/iscsi-tools
+            - siderolabs/util-linux-tools
+    networkInterfaces:
+      - interface: br0
+        dhcp: true
+        bridge:
+          stp:
+            enabled: true
+          interfaces:
+              - ens18
+
+  - hostname: hypnotoad
+    ipAddress: 10.73.95.234
+    installDisk: /dev/sdb
+    nodeLabels:
+      metallb: true
+      topology.kubernetes.io/zone: "home-1"
+      keen.land/rfZone: "house"
+    kernelModules:
+      - name: i915
+    controlPlane: false
+
+    patches:
+      - |-
+        machine:
+          sysctls:
+            net.core.bpf_jit_harden: 1
+      - |-
+        cluster:
+          allowSchedulingOnControlPlanes: true
+
+      - |-
+        - op: add
+          path: /machine/disks
+          value:
+            - device: /dev/nvme0n1
+              partitions:
+                - mountpoint: /var/mnt/storage
+
+    networkInterfaces:
+      - interface: br0
+        dhcp: true
+        bridge:
+          stp:
+            enabled: true
+          interfaces:
+            - eno1
+            - enp1s0
+
+    schematic:
+      customization:
+        systemExtensions:
+          officialExtensions:
+            - siderolabs/i915
+            - siderolabs/iscsi-tools
+            - siderolabs/util-linux-tools
+
+  - hostname: wyse-3040-9588
+    ipAddress: 10.73.95.43
+    installDisk: /dev/sda
+    nodeLabels:
+      topology.kubernetes.io/zone: "home-1"
+      location: "shed"
+      keen.land/rfZone: "shed"
+      keen.land/serials: "true"
+    nodeTaints:
+      node-role.keen.land/iot-host: "true:NoExecute"
+    schematic:
+      customization:
+        systemExtensions:
+          officialExtensions:
+            - siderolabs/iscsi-tools
+            - siderolabs/util-linux-tools
+
+    networkInterfaces:
+      - interface: br0
+        dhcp: true
+        bridge:
+          stp:
+            enabled: true
+          interfaces:
+            - enp1s0            

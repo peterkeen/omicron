@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+
+#MISE description="bootstrap the talos etcd"
+#MISE depends=["talos:setup"]
+
+echo "Waiting 10 seconds for apply to complete"
+sleep 10
+
+talosctl bootstrap -n 10.73.95.212

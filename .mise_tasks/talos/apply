@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -e
+#set -x
+
+#MISE description="Apply talhelper config"
+#MISE depends=["talos:setup"]
+#USAGE flag "--reboot" help="apply with reboot"
+
+cd $MISE_PROJECT_ROOT/talos
+
+nodes=$(yq '.nodes[] | .hostname' talconfig.yaml)
+for node in $nodes; do
+    cmd=""
+    if talosctl time -n $node >/dev/null 2>&1; then
+        cmd=$(talhelper gencommand apply --node $node)
+    else
+        cmd=$(talhelper gencommand apply --node $node --extra-flags="--insecure")
+    fi
+    echo $cmd
+    eval $cmd
+done

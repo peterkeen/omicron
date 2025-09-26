@@ -1,0 +1,15 @@
+#!/bin/sh
+#MISE description="Set up talos config"
+
+set -e
+set -o pipefail
+
+talosroot=$(dirname $TALOSCONFIG)
+
+cp_node=$(yq '.nodes[] | select(.controlPlane == true) | .hostname' talos/talconfig.yaml | sort -R | head -n 1)
+
+mkdir -p $talosroot
+
+op document get --vault fmycvdzmeyvbndk7s7pjyrebtq zjr2jsjcsptwwxjqscu2r4wbze > ${talosroot}/talsecret.yaml
+talhelper genconfig --config-file talos/talconfig.yaml --out-dir $talosroot --secret-file ${talosroot}/talsecret.yaml
+talosctl kubeconfig -n $cp_node $talosroot/kubeconfig --force || true
